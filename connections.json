@@ -1,0 +1,28 @@
+{
+  "managedApiConnections": {},
+  "serviceProviderConnections": {
+    "serviceBusConnection": {
+      "parameterValues": {
+        "connectionString": "@appsetting('ServiceBus_ConnectionString')"
+      },
+      "serviceProvider": {
+        "id": "/serviceProviders/serviceBus"
+      },
+      "displayName": "Service Bus Connection"
+    },
+    "smtpConnection": {
+      "parameterValues": {
+        "server": "@appsetting('SMTP_SERVER')",
+        "serverPort": "@appsetting('SMTP_PORT')",
+        "username": "@appsetting('SMTP_USERNAME')",
+        "password": "@appsetting('SMTP_PASSWORD')",
+        "sslEnabled": true,
+        "authenticationType": "Basic"
+      },
+      "serviceProvider": {
+        "id": "/serviceProviders/smtp"
+      },
+      "displayName": "SMTP Connection"
+    }
+  }
+}
