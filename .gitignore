@@ -9,16 +9,15 @@ __blobstorage__
 __queuestorage__
 __azurite_db*__.json
 
-# Added folders and file patterns
+
 workflow-designtime/
 .vscode/
 *.code-workspace
 
-# Sensitive connections
-connections.json
 
 # Additional storage emulator
-__tablestorage__/
+__tablestorage__
+__queuestorage__
 
 # .NET Build outputs
 *.dll
