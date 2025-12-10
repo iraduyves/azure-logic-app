@@ -1,0 +1,62 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "actions": {
+            "Transform_CustomerInvoice_to_ProcessedOrder": {
+                "type": "Xslt",
+                "kind": "DataMapper",
+                "inputs": {
+                    "content": "@{triggerBody()?[0]?['contentData']}",
+                    "map": {
+                        "source": "LogicApp",
+                        "name": "ProcessedOrderMapper.xslt"
+                    }
+                },
+                "runAfter": {}
+            },
+            "Publish_to_Invoice_Processing_Topic": {
+                "type": "ServiceProvider",
+                "inputs": {
+                    "serviceProviderConfiguration": {
+                        "connectionName": "serviceBusConnection",
+                        "operationId": "sendMessage",
+                        "serviceProviderId": "/serviceProviders/serviceBus"
+                    },
+                    "parameters": {
+                        "entityName": "invoice-processing",
+                        "message": {
+                            "contentData": "@{string(body('Transform_CustomerInvoice_to_ProcessedOrder'))}",
+                            "contentType": "application/json",
+                            "messageId": "@{guid()}"
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Transform_CustomerInvoice_to_ProcessedOrder": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "triggers": {
+            "When_message_received_from_topic": {
+                "type": "ServiceProvider",
+                "inputs": {
+                    "serviceProviderConfiguration": {
+                        "connectionName": "serviceBusConnection",
+                        "operationId": "receiveTopicMessages",
+                        "serviceProviderId": "/serviceProviders/serviceBus"
+                    },
+                    "parameters": {
+                        "topicName": "order-processing",
+                        "subscriptionName": "invoice-processor-sub",
+                        "isSessionsEnabled": false
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "CustomerInvoice",
+  "type": "object",
+  "properties": {
+    "customerName": {
+      "type": "string"
+    },
+    "Address": {
+      "type": "string"
+    },
+    "numberOfItems": {
+      "type": "integer"
+    },
+    "orderTotal": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "customerName",
+    "Address",
+    "numberOfItems",
+    "orderTotal"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ProcessedOrder",
+  "type": "object",
+  "properties": {
+    "invoiceSummary": {
+      "type": "string"
+    },
+    "processedTimestamp": {
+      "type": "string"
+    }
+  },
+  "required": ["invoiceSummary", "processedTimestamp"]
+}

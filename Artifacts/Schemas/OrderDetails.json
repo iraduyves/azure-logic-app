@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "OrderDetails",
+  "type": "object",
+  "properties": {
+    "CustomerInfo": {
+      "type": "object",
+      "properties": {
+        "FirstName": { "type": "string" },
+        "LastName": { "type": "string" },
+        "StreetAddress": { "type": "string" },
+        "City": { "type": "string" },
+        "State": { "type": "string" },
+        "ZipCode": { "type": "string" }
+      },
+      "required": [
+        "FirstName",
+        "LastName",
+        "StreetAddress",
+        "City",
+        "State",
+        "ZipCode"
+      ]
+    },
+    "OrderItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ProductId": { "type": "string" },
+          "Price": { "type": "integer" },
+          "Quantity": { "type": "integer" }
+        },
+        "required": ["ProductId", "Price", "Quantity"]
+      }
+    }
+  },
+  "required": ["CustomerInfo", "OrderItems"]
+}

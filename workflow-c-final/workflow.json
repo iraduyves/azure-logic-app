@@ -1,0 +1,74 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "actions": {
+            "Parse_Processed_Order": {
+                "type": "ParseJson",
+                "inputs": {
+                    "content": "@{triggerBody()?[0]?['contentData']}",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "invoiceSummary": {
+                                "type": "string"
+                            },
+                            "processedTimestamp": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "runAfter": {}
+            },
+            "Call_External_API": {
+                "type": "Http",
+                "inputs": {
+                    "method": "GET",
+                    "uri": "https://tech-hub-eleaning.onrender.com/api/v1/courses",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    }
+                },
+                "runAfter": {
+                    "Parse_Processed_Order": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Log_API_Response": {
+                "type": "Compose",
+                "inputs": {
+                    "apiResponse": "@body('Call_External_API')",
+                    "statusCode": "@outputs('Call_External_API')['statusCode']",
+                    "processedOrder": "@body('Parse_Processed_Order')",
+                    "message": "External API called successfully"
+                },
+                "runAfter": {
+                    "Call_External_API": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "triggers": {
+            "When_final_message_received_from_topic": {
+                "type": "ServiceProvider",
+                "inputs": {
+                    "serviceProviderConfiguration": {
+                        "connectionName": "serviceBusConnection",
+                        "operationId": "receiveTopicMessages",
+                        "serviceProviderId": "/serviceProviders/serviceBus"
+                    },
+                    "parameters": {
+                        "topicName": "invoice-processing",
+                        "subscriptionName": "invoice-processing-sub",
+                        "isSessionsEnabled": false
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

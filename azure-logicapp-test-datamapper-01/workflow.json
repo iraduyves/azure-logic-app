@@ -1,0 +1,98 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "actions": {
+            "Transform_using_Data_Mapper_XSLT": {
+                "type": "Xslt",
+                "kind": "DataMapper",
+                "inputs": {
+                    "content": "@triggerBody()",
+                    "map": {
+                        "source": "LogicApp",
+                        "name": "InvoiceSummary.xslt"
+                    }
+                },
+                "runAfter": {}
+            },
+            "Publish_to_ServiceBus_Topic": {
+                "type": "ServiceProvider",
+                "inputs": {
+                    "serviceProviderConfiguration": {
+                        "connectionName": "serviceBusConnection",
+                        "operationId": "sendMessage",
+                        "serviceProviderId": "/serviceProviders/serviceBus"
+                    },
+                    "parameters": {
+                        "entityName": "order-processing",
+                        "message": {
+                            "contentData": "@{string(body('Transform_using_Data_Mapper_XSLT'))}",
+                            "contentType": "application/json",
+                            "messageId": "@{guid()}"
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Transform_using_Data_Mapper_XSLT": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Response": {
+                "type": "Response",
+                "kind": "Http",
+                "inputs": {
+                    "statusCode": 200,
+                    "body": {
+                        "originalOrder": "@triggerBody()",
+                        "customerInvoice": "@body('Transform_using_Data_Mapper_XSLT')",
+                        "message": "Complete order processing finished",
+                        "timestamp": "@utcNow()"
+                    }
+                },
+                "runAfter": {
+                    "Publish_to_ServiceBus_Topic": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "triggers": {
+            "When_an_HTTP_request_is_received": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "CustomerInfo": {
+                                "type": "object",
+                                "properties": {
+                                    "FirstName": { "type": "string" },
+                                    "LastName": { "type": "string" },
+                                    "StreetAddress": { "type": "string" },
+                                    "City": { "type": "string" },
+                                    "State": { "type": "string" },
+                                    "ZipCode": { "type": "string" }
+                                }
+                            },
+                            "OrderItems": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ProductId": { "type": "string" },
+                                        "Price": { "type": "integer" },
+                                        "Quantity": { "type": "integer" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}

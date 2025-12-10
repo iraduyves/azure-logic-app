@@ -1,0 +1,12 @@
+$version: 1
+$input: JSON
+$output: JSON
+$sourceSchema: CustomerInvoice.json
+$targetSchema: ProcessedOrder.json
+root:
+  invoiceSummary: >-
+    concat("Customer: ", /root/customerName, ", Items: ", /root/numberOfItems,
+    ", Total: $", /root/orderTotal)
+  processedTimestamp: >-
+    format-date(current-dateTime(),
+    "[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01].[f001]Z")

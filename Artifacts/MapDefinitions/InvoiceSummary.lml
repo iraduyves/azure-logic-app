@@ -1,0 +1,14 @@
+$version: 1
+$input: JSON
+$output: JSON
+$sourceSchema: OrderDetails.json
+$targetSchema: CustomerInvoice.json
+root:
+  customerName: concat(/root/CustomerInfo/FirstName, " ", /root/CustomerInfo/LastName)
+  Address: >-
+    concat(/root/CustomerInfo/State, ", ", /root/CustomerInfo/City, " ,",
+    /root/CustomerInfo/StreetAddress)
+  numberOfItems: count(/root/OrderItems/*)
+  orderTotal: >-
+    sum(multiply(/root/OrderItems/*/Price, /root/OrderItems/*/Quantity),
+    /root/OrderItems/*)

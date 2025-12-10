@@ -1,0 +1,52 @@
+
+# Azure logic apps artifacts
+bin
+obj
+appsettings.json
+local.settings.json
+__blobstorage__
+.debug
+__queuestorage__
+__azurite_db*__.json
+
+# Added folders and file patterns
+workflow-designtime/
+.vscode/
+*.code-workspace
+
+# Sensitive connections
+connections.json
+
+# Additional storage emulator
+__tablestorage__/
+
+# .NET Build outputs
+*.dll
+*.exe
+*.pdb
+lib/builtinOperationSdks/
+
+# Logs
+*.log
+logs/
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Sensitive information
+*.pfx
+*.key
+*.pem
+secrets.json
+
+# IDE
+.idea/
+.vs/
+*.swp
+*.swo
+
+# Test results
+TestResults/
+*.trx
